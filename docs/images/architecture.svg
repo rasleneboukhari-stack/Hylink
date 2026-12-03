@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" role="img" aria-label="HyLink architecture: node A sends over Ethernet and Wi-Fi to node B">
+<style>
+text{font:14px system-ui,-apple-system,'Segoe UI',sans-serif;fill:#0b0b0b}.n{font-weight:600;font-size:15px}.s{font-size:12px;fill:#52514e}
+.bg{fill:#fcfcfb}.node{fill:none;stroke:#c3c2b7}.box{fill:#fff;stroke:#c3c2b7}.d{fill:#f0efec;stroke:#8f8d86}
+.a{stroke:#6f6d68;stroke-width:1.5;fill:none}.ah{fill:#6f6d68}.eth{stroke:#2a78d6;stroke-width:4}.wifi{stroke:#eb6834;stroke-width:4;stroke-dasharray:9 6}
+@media (prefers-color-scheme:dark){text{fill:#f0efec}.s{fill:#c3c2b7}.bg{fill:#1a1a19}.node{stroke:#4a4a47}.box{fill:#24241f;stroke:#4a4a47}.d{fill:#2c2c2a;stroke:#8f8d86}
+.a{stroke:#a3a19a}.ah{fill:#a3a19a}.eth{stroke:#3987e5}.wifi{stroke:#d95926}}
+</style>
+<defs><marker id="h" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="ah" d="M0 0L8 4L0 8z"/></marker></defs>
+<rect class="bg" width="960" height="360" rx="10"/>
+<rect class="node" x="16" y="40" width="452" height="304" rx="10"/><text class="n" x="28" y="30">Node A: sender</text>
+<rect class="node" x="664" y="40" width="280" height="304" rx="10"/><text class="n" x="676" y="30">Node B: receiver</text>
+<rect class="box" x="32" y="70" width="150" height="54" rx="6"/><text x="107" y="93" text-anchor="middle">temperature chip</text><text class="s" x="107" y="112" text-anchor="middle">own kernel driver</text>
+<rect class="box" x="32" y="180" width="150" height="54" rx="6"/><text x="107" y="203" text-anchor="middle">talker</text><text class="s" x="107" y="222" text-anchor="middle">1 frame per ms, GPIO</text>
+<path class="a" d="M107 124V178" marker-end="url(#h)"/><text class="s" x="114" y="156">hwmon</text>
+<rect class="d" x="220" y="60" width="232" height="272" rx="8"/><text class="n" x="236" y="84">hylinkd</text>
+<rect class="box" x="236" y="98" width="200" height="56" rx="6"/><text x="248" y="120">monitor</text><text class="s" x="248" y="140">probes, carrier events, RTT, loss</text>
+<rect class="box" x="236" y="178" width="200" height="56" rx="6"/><text x="248" y="200">controller</text><text class="s" x="248" y="220">link states → mode, hold timer</text>
+<rect class="box" x="236" y="258" width="200" height="56" rx="6"/><text x="248" y="280">sender</text><text class="s" x="248" y="300">one link or both</text>
+<path class="a" d="M336 154V176" marker-end="url(#h)"/><path class="a" d="M336 234V256" marker-end="url(#h)"/>
+<path class="a" d="M182 214H202V286H234" marker-end="url(#h)"/>
+<path class="eth" d="M436 274H678" fill="none"/><path class="wifi" d="M436 300H678" fill="none"/>
+<text x="566" y="230" text-anchor="middle">Ethernet</text><text class="s" x="566" y="250" text-anchor="middle">VLAN 100, priority 5</text>
+<text x="566" y="328" text-anchor="middle">Wi-Fi</text><text class="s" x="566" y="347" text-anchor="middle">WMM priority 5</text>
+<path class="a" d="M692 180H566V126H440" marker-start="url(#h)" marker-end="url(#h)" style="stroke-dasharray:3 4"/><text class="s" x="556" y="100" text-anchor="middle">probes on both links,</text><text class="s" x="556" y="116" text-anchor="middle">same path as the data</text>
+<rect class="d" x="680" y="116" width="248" height="216" rx="8"/><text class="n" x="696" y="140">hylinkd</text>
+<rect class="box" x="696" y="152" width="216" height="56" rx="6"/><text x="708" y="174">answers probes</text><text class="s" x="708" y="194">on the link they came from</text>
+<rect class="box" x="696" y="258" width="216" height="56" rx="6"/><text x="708" y="280">duplicate filter</text><text class="s" x="708" y="300">first copy wins, 1024-frame window</text>
+<rect class="box" x="680" y="52" width="248" height="42" rx="6"/><text x="804" y="78" text-anchor="middle">listener (application)</text>
+<path class="a" d="M920 286H936V73H930" marker-end="url(#h)"/><path class="a" d="M912 286H922"/>
+</svg>

@@ -7,23 +7,23 @@ HyLink joins two embedded Linux nodes by Ethernet *and* Wi-Fi. The daemon `hylin
 
 C++17 · Linux kernel module (C) · raw Ethernet · netlink / nl80211 · systemd · Buildroot · QEMU ARM64
 
-> **Status: complete emulated system (M0–M6).** Everything below was tested in network namespaces and in an ARM64
-> image in QEMU, with simulated Wi-Fi, sensor and GPIO. It has not run on real hardware yet (M7).
+![Replay of a failover: Ethernet is unplugged, hylinkd moves the traffic to Wi-Fi and back](docs/images/failover.gif)
+
+*A recorded run in default mode, replayed in real time: Ethernet is unplugged for 2 s, traffic moves to Wi-Fi and back;
+3 of 7000 frames were lost.*
+
+> **Status: complete emulated system (M0–M6).** Everything here was recorded in network namespaces or in an ARM64 image
+> in QEMU, with simulated Wi-Fi, sensor and GPIO. It has not run on real hardware yet (M7).
+
+**Contents:** [How it works](#how-it-works) · [Results](#results) · [See it run](#see-it-run) ·
+[Design choices](#design-choices) · [Try it](#try-it) · [Layout](#layout) · [Roadmap](#roadmap)
 
 ## How it works
 
-```mermaid
-flowchart LR
-    S[temperature sensor<br>own kernel driver] --> T[talker]
-    subgraph A[Node A]
-        T --> HS[hylinkd sender<br>monitor → controller]
-    end
-    HS == "Ethernet · VLAN 100 · priority 5" ==> HR
-    HS == "Wi-Fi · WMM priority 5" ==> HR
-    subgraph B[Node B]
-        HR[hylinkd receiver<br>drops duplicates] --> L[listener]
-    end
-```
+![Architecture](docs/images/architecture.svg)
+
+Every 10 ms the sender judges both links, chooses a mode, and sends the next probes. Frames themselves are forwarded the
+moment they arrive.
 
 | Mode | When | Traffic goes over |
 |---|---|---|
@@ -32,31 +32,57 @@ flowchart LR
 | `FAILOVER` | Ethernet failed | Wi-Fi |
 | `NO_LINK` | both failed | both, as best effort |
 
-Adding a link is immediate. Dropping one waits until the new choice has been stable (2 s), with both links used
-meanwhile.
+Adding a link is immediate. Dropping one waits until the new choice has been stable (2 s by default), with both links
+used meanwhile.
 
 ## Results
 
-1000 frames/s in network namespaces on a laptop, from talker to listener:
+![Frames sent on each link while Ethernet is unplugged, in default mode and with always_redundant](docs/images/failover.svg)
 
-| Fault | Mode | Frames lost |
+The same fault twice (lab setting: 0.5 s hold time). In default mode, Wi-Fi is added after the failure is seen, so a few
+frames are lost. With `always_redundant`, the copies were already on Wi-Fi, so none are.
+
+| Fault, 1000 frames/s on a laptop | Mode | Frames lost |
 |---|---|---|
 | Ethernet unplugged for 1 s | `always_redundant` | **0 of 4000** |
+| Ethernet unplugged for 2 s | `always_redundant` | **0 of 7000** |
 | 20 % loss on Wi-Fi | `always_redundant` | **0 of 2000** |
-| Ethernet unplugged for 2 s | default | 4 of 5000, failure seen after 7 ms |
+| Ethernet unplugged for 2 s | default | 3 of 7000 and 4 of 5000, failure seen within 11 ms |
 | only VLAN 100 broken, cable fine | default | 124–134 of 4000 |
 | none | default | 0 of 2000 |
 
-ARM64 image in QEMU, 200 frames/s, over the kernel's real Wi-Fi code (`mac80211_hwsim`, WPA2):
-
-| Fault | Mode | Received |
+| Fault, 200 frames/s in QEMU ARM64 over `mac80211_hwsim` (WPA2) | Mode | Received |
 |---|---|---|
 | Ethernet unplugged | `always_redundant` | 1000 of 1000 |
 | access point off | `always_redundant` | 1000 of 1000 |
-| Ethernet unplugged | default | 998 and 999 of 1000 (two runs) |
+| Ethernet unplugged | default | 998 and 999 of 1000 |
 
-Zero loss needs both links in use before the fault. These are emulated results; latency and real-time behaviour are
-only meaningful on hardware. All numbers and limits: [docs/phases](docs/phases).
+Zero loss needs both links in use before the fault. These are emulated results; latency and real-time behaviour are only
+meaningful on hardware. All numbers and limits: [docs/phases](docs/phases).
+
+## See it run
+
+**The daemon's log** while the cable is pulled and plugged back in:
+
+![hylinkd log](docs/images/log.svg)
+
+**Automatic scenarios** inject faults and check the outcome:
+
+![Output of the redundancy scenario](docs/images/scenario.svg)
+
+<details>
+<summary><b>Over simulated Wi-Fi</b>, in the ARM64 image, started by systemd without root</summary>
+
+![Output of the Wi-Fi check](docs/images/wifi-check.svg)
+
+</details>
+
+<details>
+<summary><b>Remote debugging</b>: gdb on the laptop stops hylinkd on ARM64 (shortened)</summary>
+
+![gdb session](docs/images/debug.svg)
+
+</details>
 
 ## Design choices
 
@@ -88,7 +114,11 @@ sh experiments/scenarios/flapping.sh           # a loose connector
 sh experiments/scenarios/sensor.sh             # the temperature and its "do not trust" flag
 ```
 
-Each scenario prints PASS or FAIL for every check.
+Each scenario prints PASS or FAIL for every check. To record the run above yourself and draw the plot:
+
+```sh
+experiments/plot/record.sh && python3 experiments/plot/plot.py
+```
 
 ARM64 image, systemd service, simulated Wi-Fi, kernel driver: [building the image](docs/phases/m1-platform.md).
 Deploying and remote debugging with gdb: [docs/setup.md](docs/setup.md).
@@ -113,7 +143,7 @@ br2-external/      Buildroot: image and packages
 experiments/       lab and scenarios (netns and QEMU)
 scripts/ cmake/    cross build, deploy, remote debugging
 tests/             unit tests
-docs/              setup and one note per milestone
+docs/              setup, images, and one note per milestone
 ```
 
 ## Roadmap
