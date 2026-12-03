@@ -1,0 +1,5 @@
+config BR2_PACKAGE_HYLINK_SENSOR
+	bool "hylink-sensor"
+	depends on BR2_LINUX_KERNEL
+	help
+	  Kernel module: temperature sensor with TMP102 registers (I2C, hwmon).

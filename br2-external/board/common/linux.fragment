@@ -1,0 +1,44 @@
+# HyLink kernel additions, applied on top of the board's base kernel config.
+# Shared by the QEMU and Raspberry Pi 5 defconfigs.
+
+# --- Traffic control: TSN qdiscs ---
+CONFIG_NET_SCH_TAPRIO=y
+CONFIG_NET_SCH_CBS=y
+CONFIG_NET_SCH_ETF=y
+CONFIG_NET_SCH_MQPRIO=y
+CONFIG_NET_SCH_PRIO=y
+
+# --- Traffic control: emulation and classification ---
+CONFIG_NET_SCH_NETEM=y
+CONFIG_NET_SCH_INGRESS=y
+CONFIG_NET_CLS_FLOWER=y
+CONFIG_NET_CLS_U32=y
+CONFIG_NET_CLS_ACT=y
+CONFIG_NET_ACT_SKBEDIT=y
+
+# --- VLAN / PCP ---
+CONFIG_VLAN_8021Q=y
+
+# --- Network namespaces and virtual links ---
+CONFIG_NAMESPACES=y
+CONFIG_NET_NS=y
+CONFIG_VETH=y
+
+# --- Time sync ---
+CONFIG_PTP_1588_CLOCK=y
+
+# --- I2C (sensor) ---
+CONFIG_I2C=y
+CONFIG_I2C_CHARDEV=y
+CONFIG_I2C_STUB=m
+
+# --- GPIO (timing pulses) ---
+CONFIG_GPIOLIB=y
+CONFIG_GPIO_CDEV=y
+CONFIG_CONFIGFS_FS=y
+CONFIG_GPIO_SIM=m
+
+# --- Emulated Wi-Fi (mac80211_hwsim: real nl80211 stats without hardware) ---
+CONFIG_CFG80211=m
+CONFIG_MAC80211=m
+CONFIG_MAC80211_HWSIM=m

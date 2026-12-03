@@ -1,0 +1,31 @@
+# CMake / IDE build trees
+/build*/
+/cmake-build-*/
+/.idea/
+/.vscode/
+compile_commands.json
+
+# Behave local working cache (the .bhv project document is kept)
+/.behavior-studio/
+
+# Kernel module build artefacts
+*.o
+*.ko
+*.mod
+*.mod.c
+*.cmd
+Module.symvers
+modules.order
+*.dtbo
+
+# Buildroot output if built inside the tree
+/br2-external/output/
+/output/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Measurement output (large; summaries go in docs/phases)
+/experiments/results/*.csv

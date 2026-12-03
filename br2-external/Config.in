@@ -1,0 +1,2 @@
+source "$BR2_EXTERNAL_HYLINK_PATH/package/hylink/Config.in"
+source "$BR2_EXTERNAL_HYLINK_PATH/package/hylink-sensor/Config.in"

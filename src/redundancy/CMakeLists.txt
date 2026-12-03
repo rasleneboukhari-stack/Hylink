@@ -1,0 +1,3 @@
+add_library(hylink_redundancy STATIC duplicate_filter.cpp redundant_link.cpp)
+target_include_directories(hylink_redundancy PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(hylink_redundancy PUBLIC hylink_common hylink_controller)

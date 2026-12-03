@@ -1,0 +1,27 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * Raspberry Pi 5: TMP102 at address 0x48 on the header's I2C pins (GPIO 2 and 3).
+ * NOT tested on a board yet (M7). Compile:
+ *   dtc -@ -I dts -O dtb -o hylink_sensor.dtbo hylink_sensor.dtso
+ * Then: overlays/hylink_sensor.dtbo on the boot partition, dtoverlay=hylink_sensor in config.txt.
+ */
+/dts-v1/;
+/plugin/;
+
+/ {
+	compatible = "brcm,bcm2712";
+
+	fragment@0 {
+		target = <&i2c_arm>;
+		__overlay__ {
+			#address-cells = <1>;
+			#size-cells = <0>;
+			status = "okay";
+
+			sensor@48 {
+				compatible = "hylink,sensor";
+				reg = <0x48>;
+			};
+		};
+	};
+};

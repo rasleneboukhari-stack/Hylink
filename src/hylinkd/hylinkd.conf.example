@@ -1,0 +1,26 @@
+# hylinkd.conf. Each board has its own file: peer_mac is the MAC of the OTHER board's interface.
+
+[wired]
+interface = eth0.100                # frames, probes and carrier
+peer_mac  = 02:00:00:00:00:01
+
+[wifi]
+interface = wlan0                   # no VLAN on Wi-Fi: access points often drop the tag
+peer_mac  = 02:00:00:00:00:02
+
+# Everything below is optional; these are the defaults.
+[app]
+listen_port  = 6000                 # sender: the application sends its frames here
+deliver_port = 5000                 # receiver: frames go to the application here
+
+[controller]
+hold_ms          = 2000             # wait before a link is no longer used
+always_redundant = false            # true: both links whenever both work (zero loss)
+
+[thresholds]
+degraded_loss   = 0.02
+failed_loss     = 0.50
+degraded_rtt_ms = 20
+failed_rtt_ms   = 200
+down_cycles     = 3                 # 10 ms each
+up_cycles       = 50

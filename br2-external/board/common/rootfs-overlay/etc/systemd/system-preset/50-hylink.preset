@@ -1,0 +1,4 @@
+# PTP is started on purpose during measurements, not at every boot.
+# Read by "systemctl preset-all" when Buildroot creates the image; first match wins.
+disable ptp4l.service
+disable phc2sys.service

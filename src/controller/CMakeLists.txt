@@ -1,0 +1,3 @@
+add_library(hylink_controller STATIC controller.cpp)
+target_include_directories(hylink_controller PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(hylink_controller PUBLIC hylink_monitor)

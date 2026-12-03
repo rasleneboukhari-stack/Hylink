@@ -1,0 +1,63 @@
+# HyLink node — QEMU aarch64 virt (emulation stage)
+# Based on Buildroot's qemu_aarch64_virt_defconfig (Buildroot 2026.02.3).
+
+# --- Architecture ---
+BR2_aarch64=y
+BR2_cortex_a53=y
+
+# --- Toolchain: prebuilt Bootlin compiler (glibc, C++, kernel headers >= 5.15 for libgpiod v2) ---
+BR2_TOOLCHAIN_EXTERNAL=y
+BR2_TOOLCHAIN_EXTERNAL_BOOTLIN=y
+BR2_TOOLCHAIN_EXTERNAL_BOOTLIN_AARCH64_GLIBC_BLEEDING_EDGE=y
+
+# --- System ---
+BR2_TARGET_GENERIC_HOSTNAME="hylink"
+BR2_TARGET_GENERIC_ISSUE="HyLink node"
+BR2_INIT_SYSTEMD=y
+BR2_SYSTEM_DHCP="eth0"
+
+# --- Kernel (Buildroot's tested QEMU config; HyLink additions come as a fragment) ---
+BR2_GLOBAL_PATCH_DIR="board/qemu/patches"
+BR2_DOWNLOAD_FORCE_CHECK_HASHES=y
+BR2_LINUX_KERNEL=y
+BR2_LINUX_KERNEL_CUSTOM_VERSION=y
+BR2_LINUX_KERNEL_CUSTOM_VERSION_VALUE="6.18.7"
+BR2_LINUX_KERNEL_USE_CUSTOM_CONFIG=y
+BR2_LINUX_KERNEL_CUSTOM_CONFIG_FILE="board/qemu/aarch64-virt/linux.config"
+BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES="$(BR2_EXTERNAL_HYLINK_PATH)/board/common/linux.fragment"
+BR2_LINUX_KERNEL_NEEDS_HOST_OPENSSL=y
+
+# --- HyLink itself ---
+BR2_PACKAGE_HYLINK=y
+BR2_PACKAGE_HYLINK_SENSOR=y
+
+# --- Packages: networking, TSN, measurement ---
+BR2_PACKAGE_IPROUTE2=y
+BR2_PACKAGE_ETHTOOL=y
+BR2_PACKAGE_LINUXPTP=y
+BR2_PACKAGE_IPERF3=y
+BR2_PACKAGE_TCPDUMP=y
+
+# --- Packages: hardware access (I2C sensor, GPIO) ---
+BR2_PACKAGE_I2C_TOOLS=y
+BR2_PACKAGE_LIBGPIOD2=y
+BR2_PACKAGE_LIBGPIOD2_TOOLS=y
+
+# --- Packages: emulated Wi-Fi tools ---
+BR2_PACKAGE_IW=y
+BR2_PACKAGE_WIRELESS_REGDB=y
+BR2_PACKAGE_HOSTAPD=y
+BR2_PACKAGE_WPA_SUPPLICANT=y
+BR2_PACKAGE_WPA_SUPPLICANT_CLI=y
+
+# --- Packages: access and debugging ---
+BR2_PACKAGE_DROPBEAR=y
+BR2_TOOLCHAIN_EXTERNAL_GDB_SERVER_COPY=y
+
+# --- Root filesystem ---
+BR2_ROOTFS_OVERLAY="$(BR2_EXTERNAL_HYLINK_PATH)/board/common/rootfs-overlay"
+BR2_ROOTFS_POST_BUILD_SCRIPT="$(BR2_EXTERNAL_HYLINK_PATH)/board/common/post-build.sh"
+BR2_TARGET_ROOTFS_EXT2=y
+BR2_TARGET_ROOTFS_EXT2_4=y
+BR2_TARGET_ROOTFS_EXT2_SIZE="256M"
+# BR2_TARGET_ROOTFS_TAR is not set
